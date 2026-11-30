@@ -13,3 +13,6 @@ class Customer(Base):
     address = Column(String(255))
 
     reviews = relationship("Review", back_populates="customer")
+
+    reviews = relationship("Review", back_populates="customer")
+    orders = relationship("Order", back_populates="customer")
