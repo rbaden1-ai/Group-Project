@@ -8,5 +8,7 @@ class Promotions(Base):
     __tablename__ = "promotions"
 
     id = Column(Integer, primary_key=True)
-    promoCode = Column(String(15), unique=True, index=True, nullable=False )
+    promoCode = Column(String(15), unique=True, index=True, nullable=False)
     ExpirationDate = Column(DATETIME)
+
+    orders = relationship("Order", back_populates="promotion")

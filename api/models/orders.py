@@ -8,7 +8,7 @@ class Order(Base):
     __tablename__ = "orders"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    customer_id = Column(Integer, ForeignKey("customers.id"), nullable=False)
+    customer_id = Column(Integer, ForeignKey("customers.customer_id"), nullable=False)
     promo_id = Column(Integer, ForeignKey("promotions.id"), nullable=True)
 
     order_date = Column(DATETIME, nullable=False, server_default=str(datetime.now()))
@@ -19,6 +19,6 @@ class Order(Base):
 
     # Relationships
     customer = relationship("Customer", back_populates="orders")
-    promotion = relationship("Promotion", back_populates="orders")
+    promotion = relationship("Promotions", back_populates="orders")
     order_details = relationship("OrderDetail", back_populates="order")
     payment = relationship("Payment", back_populates="order", uselist=False)
