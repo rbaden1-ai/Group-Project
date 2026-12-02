@@ -15,6 +15,11 @@ def create(request: schema.OrderCreate, db: Session = Depends(get_db)):
     return controller.create(db=db, request=request)
 
 
+@router.post("/checkout", response_model=schema.Order)
+def checkout(request: schema.GuestCheckout, db: Session = Depends(get_db)):
+    return controller.checkout(db=db, request=request)
+
+
 @router.get("/", response_model=list[schema.Order])
 def read_all(db: Session = Depends(get_db)):
     return controller.read_all(db)
