@@ -1,20 +1,29 @@
-from sqlalchemy import Column, ForeignKey, Integer, String, DECIMAL, DATETIME
-from sqlalchemy.orm import relationship
-from sqlalchemy.sql import func
-from ..dependencies.database import Base
+from datetime import datetime
+from typing import Literal, Optional
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
-class Payment(Base):
-    __tablename__ = "payments"
+class PaymentCreate(BaseModel):
+    order_id: int
+    payment_type: Literal["Credit Card", "Debit Card", "Cash"]
+    card_last_four: Optional[str] = Field(None, pattern=r"^\d{4}$")
 
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    order_id = Column(Integer, ForeignKey("orders.id"), unique=True, nullable=False)
+    @model_validator(mode="after")
+    def card_details_match_type(self):
+        if self.payment_type == "Cash" and self.card_last_four:
+            raise ValueError("Cash payments don't take card details.")
+        if self.payment_type != "Cash" and not self.card_last_four:
+            raise ValueError("Card payments need the last four digits of the card.")
+        return self
 
-    card_information = Column(String(100), nullable=True)  # e.g., masked card / last 4 digits
-    transaction_status = Column(String(50), nullable=False, default="Pending")
-    payment_type = Column(String(50), nullable=False)  # e.g., "Credit Card", "Debit", "Cash"
-    amount = Column(DECIMAL(10, 2), nullable=False)
-    payment_date = Column(DATETIME, nullable=False, server_default=func.now())
 
-    # Relationships
-    order = relationship("Order", back_populates="payment")
+class Payment(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    order_id: int
+    payment_type: str
+    card_information: Optional[str] = None
+    amount: float
+    transaction_status: str
+    payment_date: Optional[datetime] = None

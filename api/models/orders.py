@@ -1,5 +1,6 @@
 from sqlalchemy import Column, ForeignKey, Integer, String, DECIMAL, DATETIME
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
 from datetime import datetime
 from ..dependencies.database import Base
 
@@ -11,7 +12,7 @@ class Order(Base):
     customer_id = Column(Integer, ForeignKey("customers.customer_id"), nullable=False)
     promo_id = Column(Integer, ForeignKey("promotions.id"), nullable=True)
 
-    order_date = Column(DATETIME, nullable=False, server_default=str(datetime.now()))
+    order_date = Column(DATETIME, nullable=False, server_default=func.now())
     tracking_number = Column(String(100), unique=True, nullable=False)
     order_status = Column(String(50), nullable=False, default="Pending")
     total_price = Column(DECIMAL(10, 2), nullable=False, default=0.00)

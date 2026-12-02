@@ -45,3 +45,10 @@ def test_track_order(db_session):
     assert result is not None
     assert result.tracking_number == "TRK-1001"
     assert result.order_status == "Preparing"
+
+
+def test_order_date_defaults_to_time_of_insert():
+    default = model.Order.__table__.c.order_date.server_default.arg
+    # a fixed string here would stamp every order with the date the table was created
+    assert not isinstance(default, str)
+    assert str(default) == "now()"
